@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),DAY=864e5,TZ=8*36e5,six=360;
 const E={};for(const k of["tv","tube","pool","card","fx","osd","info","vol","off","start","guide","gch","gl","gh","dows","bar","clk","barn","backnow","rate","black"])E[k]=$("#"+k);
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let dir=1,vol=LS.g("vol",60),muted=false,wide=LS.g("wide",false),D,on=false,ci=0,blank=null,cur=null,skew=0,digits="",dT,gsel=0,gdow=null,ready=0,zapT=0;
-const bad=new Set(LS.g("bad5",[])),gf={};let pend=[],halt=0;try{localStorage.removeItem("bad");localStorage.removeItem("bad4")}catch(e){}
+const bad=new Set(LS.g("bad5",[])),gf={},tr=k=>{const q=(D.rk||{})[k];return q==null?3:q};let pend=[],halt=0;try{localStorage.removeItem("bad");localStorage.removeItem("bad4")}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -19,7 +19,7 @@ const dur=(v,k)=>k==="tape"||k==="ad"?v[1]:v[1]>900?v[1]-18:v[1]>150?v[1]-7:v[1]
 function segs(c,sl){
   const key="m"+c.n+"|"+sl.n+"|"+sl.s;if(cache[key])return cache[key];
   const L=(sl.e-sl.s)*60;if(sl.k==="off")return cache[key]=[{k:"off",s:0,at:0,len:L}];
-  let gk=sl.k,G=D.g[gk];if((gf[gk]||0)>3||!G.v.some(v=>!bad.has(v[0]))){gk=[(D.fb||{})[gk],"wc","dgd","ly","fl"].find(k=>k&&(gf[k]||0)<4&&k!==sl.k)||gk;G=D.g[gk]}
+  let gk=sl.k,G=D.g[gk];if((gf[gk]||0)>tr(gk)||!G.v.some(v=>!bad.has(v[0]))){gk=[(D.fb||{})[gk],"wc","dgd","ly","fl"].find(k=>k&&(gf[k]||0)<=tr(k)&&k!==sl.k)||gk;G=D.g[gk]}
   const V=G.v.filter(v=>!bad.has(v[0])),R=rng(hash(key)),plain=c.th==="x"||sl.k==="gq"||sl.k==="era",mv=c.th==="mv",pick1=a=>a[Math.floor(R()*a.length)];
   if(!V.length)return cache[key]=[{k:"gap",skip:1,s:0,at:0,len:L}];
   const head=[],tail=[],clip=id=>({k:"clip",id,s:0,len:D.clips[id]}),ok=a=>a.filter(i=>!bad.has(i));
@@ -114,7 +114,7 @@ function stuck(p,x){p.uid="stuck";p.x=x;peek(p);info("<b>YouTube 暫時不給播
 const good=()=>{errs=0;okd=1;hk=0;if(pend.length){const k=pend.filter(q=>q[1]).map(q=>q[0]);if(k.length)LS.s("bad5",[...new Set(LS.g("bad5",[]).concat(k))].slice(-400));pend=[]}};
 function alt(s){const no=()=>{s.k="gap";s.skip=1;s.id=null};if(s.k==="clip")return no();
   if(s.k==="ad"){const l=D.g.ad.v.filter(v=>!bad.has(v[0])&&v[1]<=s.len&&v[1]>s.len-2.5);if(!l.length)return no();const v=l[(hash(s.id)+Math.round(s.at))%l.length];s.id=v[0];s.d=v[1];s.s=0;s.t=v[2]||"";return}
-  const F=(D.fb||{})[s.g],k=(gf[s.g]||0)>3||F&&!D.g[s.g].v.some(v=>!bad.has(v[0]))?F||"wc":s.g,a=D.g[k].v.filter(v=>!bad.has(v[0]));let l=a.filter(v=>dur(v,k)>=s.s+s.len);if(!l.length){s.s=0;l=a.filter(v=>dur(v,k)>=s.len)}if(!l.length)l=a;if(!l.length)return no();const v=l[(hash(s.id)+Math.round(s.at))%l.length];s.id=v[0];s.d=dur(v,k);s.g=k;s.t=v[2]||""}
+  const F=(D.fb||{})[s.g],k=(gf[s.g]||0)>tr(s.g)||F&&!D.g[s.g].v.some(v=>!bad.has(v[0]))?F||"wc":s.g,a=D.g[k].v.filter(v=>!bad.has(v[0]));let l=a.filter(v=>dur(v,k)>=s.s+s.len);if(!l.length){s.s=0;l=a.filter(v=>dur(v,k)>=s.len)}if(!l.length)l=a;if(!l.length)return no();const v=l[(hash(s.id)+Math.round(s.at))%l.length];s.id=v[0];s.d=dur(v,k);s.g=k;s.t=v[2]||""}
 // 影片比預計早結束：差一點就直接接下一段，差很多就補一支從頭播的節目
 function early(c,a){const x=a.x,e=a.off,l=a.rem>900&&x.g?D.g[x.g].v.filter(v=>!bad.has(v[0])&&v[0]!==x.id&&dur(v,x.g)>=a.rem):[];if(!l.length){c.sh=(c.sh||0)+a.rem+.02;return}const v=l[Math.floor(a.rem*7)%l.length];x.len=e;a.S.splice(a.j+1,0,{k:"pg",g:x.g,id:v[0],d:dur(v,x.g),s:0,at:x.at+e,len:a.rem,t:v[2]||""})}
 // 轉台過去一定是播到一半
@@ -220,6 +220,6 @@ addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&
 $("#power").onclick=power;E.start.onclick=power;shape();
 window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(6,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=14").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=17").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();
