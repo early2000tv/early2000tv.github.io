@@ -209,6 +209,16 @@ function find(){const v=nz(SQ.value);SR.hidden=!v;E.guide.classList.toggle("q",!
 SQ.oninput=find;SQ.onkeydown=e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"){e.preventDefault();SQ.blur()}else if(e.key==="Escape"){e.preventDefault();if(SQ.value){SQ.value="";find()}else SQ.blur()}else if(e.key==="ArrowDown"){const f=SR.querySelector("button");if(f){e.preventDefault();f.focus()}}};
 SR.onkeydown=e=>{const t=document.activeElement,k=e.key;if(k==="Enter"||k===" "||k==="Tab")return e.stopPropagation();if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();e.stopPropagation();const n=k==="ArrowDown"?t.nextElementSibling:t.previousElementSibling||SQ;if(n)n.focus()}};
 SR.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,d=b.dataset;guide(false);if(d.s==null)return tune(i);go(+d.n*DAY+(+d.s+six)*6e4-TZ+300,i)};
+// ---------- 待會播出：節目最後兩分半，角落出現下一個節目 ----------
+const SN=document.createElement("div");SN.id="soon";SN.setAttribute("aria-hidden","true");E.osd.before(SN);let snK="";
+function soon(){let t="";try{const c=D&&D.ch[ci];
+  if(c&&on&&ready&&blank==null&&!halt&&cur&&cur.shown&&![59,60,90,91].includes(+c.n)&&!E.osd.classList.contains("on")&&!E.info.classList.contains("on")&&!(zapT&&performance.now()-zapT<5000)){
+    const a=at(c,now()),sl=a.sl;
+    if(a.x.k==="pg"&&a.rem<=150&&sl.e-sl.min<=8&&!a.S.slice(a.j+1).some(z=>z.k==="pg")){
+      const L=slots(c,sl.dow);let x=L[sl.i+1],n=sl.n;if(!x){n++;x=slots(c,(sl.dow+1)%7)[0]}
+      const nt=x&&x.k!=="off"&&x.k!=="gap"?ttl(x,n):"";if(nt&&nt!==sl.t)t=nt}}}catch(e){t=""}
+  if(t!==snK){snK=t;if(t)SN.innerHTML=`<b>待會播出</b><span>${esc(t)}</span>`;SN.classList.toggle("on",!!t)}}
+setInterval(soon,500);
 E.gch.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.c;if(i===gsel){guide(false);tune(i)}else{gsel=i;drawGuide()}};
 E.dows.onclick=e=>{const b=e.target.closest("button");if(b){gdow=+b.dataset.d;drawGuide()}};
 E.gl.onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=bday(now()),dow=gdow==null?n.dow:gdow,dn=n.n+((dow-n.dow+10)%7-3);guide(false);if(b.classList.contains("live"))return tune(gsel);go(dn*DAY+(+b.dataset.s+six)*6e4-TZ+300,gsel)};
@@ -241,6 +251,6 @@ addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&
 $("#power").onclick=power;E.start.onclick=power;shape();
 window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(6,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=22").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=23").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();
