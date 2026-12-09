@@ -193,7 +193,22 @@ function drawGuide(){const t=now(),b=bday(t),c=D.ch[gsel],dow=gdow==null?b.dow:g
   E.gh.textContent=c.n+" "+c.name;
   E.gl.innerHTML=slots(c,dow).map(s=>{const live=dow===b.dow&&b.min>=s.s&&b.min<s.e;return`<button data-s="${s.s}" class="${live?"live":""}"><time>${hm(s.s)}</time><span>${esc(ttl(s,b.n+((dow-b.dow+10)%7-3)))}${s.f===3?`<small>改播《${esc(D.g[s.k].t)}》</small>`:""}</span>${s.f===1?`<em>當年時段</em>`:""}</button>`}).join("");
   const l=E.gl.querySelector(".live");if(l)l.scrollIntoView({block:"center"});const g=E.gch.querySelector(".sel");if(g)g.scrollIntoView({block:"nearest",inline:"center"})}
-function guide(b){E.guide.hidden=!b;if(b){gsel=ci;gdow=null;drawGuide()}}
+function guide(b){E.guide.hidden=!b;SQ.value="";find();if(b){gsel=ci;gdow=null;drawGuide()}else SQ.blur()}
+// ---------- 節目表搜尋：節目、電影片名、頻道名稱或號碼，點了直接看 ----------
+const SQ=document.createElement("input"),SR=document.createElement("div");SR.id="gs";SR.hidden=true;Object.assign(SQ,{id:"gq",type:"search",placeholder:"搜尋節目或頻道",autocomplete:"off",enterKeyHint:"search"});SQ.setAttribute("aria-label","搜尋節目或頻道");
+E.guide.querySelector("header button").before(SQ);E.guide.append(SR);
+const nz=x=>String(x).normalize("NFKC").toLowerCase().replace(/臺/g,"台").replace(/范/g,"範").replace(/[^\p{L}\p{N}]/gu,""),WD="日一二三四五六";let sx,sn;
+// 往後七天每一段節目，同一台同一個節目收成一筆
+function sIdx(b){if(sx&&sn===b.n)return sx;const M=new Map();D.ch.forEach((c,i)=>{for(let d=0;d<7;d++){const w=(b.dow+d)%7;for(const s of slots(c,w)){if(s.k==="off")continue;const t=ttl(s,b.n+d),k=i+"|"+t;let o=M.get(k);if(!o)M.set(k,o={i,t,z:nz(t),film:/^m6/.test(s.k),a:[]});o.a.push([d,s.s,s.e,w])}}});sn=b.n;return sx=[...M.values()]}
+const wk=a=>{const T={},G=[];for(const[,s,,w]of a)(T[s]=T[s]||new Set()).add(s>=1080?(w+1)%7:w);for(const s in T){const k=[1,2,3,4,5,6,0].filter(x=>T[s].has(x)).join(""),n=k==="1234560"?"每天":k==="12345"?"平日":k==="60"?"週末":"週"+[...k].map(x=>WD[x]).join(""),N=n+(s>=1080?"凌晨":""),g=G.find(g=>g[0]===N);g?g[1].push(hm(+s)):G.push([N,[hm(+s)]])}return G.map(g=>g[0]+" "+g[1].join("、")).join("；")};
+function find(){const v=nz(SQ.value);SR.hidden=!v;E.guide.classList.toggle("q",!!v);if(!v){SR.innerHTML="";return}const b=bday(now()),O=[];
+  D.ch.forEach((c,i)=>{const z=nz(c.name);if(z.includes(v)||String(c.n)===v)O.push({r:String(c.n)===v||z===v?-2:-1,at:-1,i,s:null,h:`<b>${c.n}</b><span>${esc(c.name)}<small>正在播 ${esc(slotAt(c,now()).t)}</small></span><em>看這台</em>`})});
+  for(const o of sIdx(b)){if(!o.z.includes(v))continue;const n=o.a.filter(x=>x[0]>0||x[2]>b.min).sort((x,y)=>x[0]-y[0]||x[1]-y[1])[0];if(!n)continue;const live=!n[0]&&n[1]<=b.min,late=+(n[1]>=1080),y=n[0]+late-(b.min>=1080),d=(y===0?"今天":y===1?"明天":y===7?"下週"+WD[(n[3]+late)%7]:"週"+WD[(n[3]+late)%7])+(late?"凌晨":""),C=D.ch[o.i];
+    O.push({r:o.z===v?0:o.z.startsWith(v)?1:2,at:live?-1:n[0]*1440+n[1],i:o.i,s:live?null:[b.n+n[0],n[1]],h:`<b>${C.n}</b><span>${esc(o.t)}<small>${esc(C.name)}${o.film?"":"　"+wk(o.a)}</small></span><em class="${live?"on":""}">${live?"正在播":d+" "+hm(n[1])}</em>`})}
+  O.sort((x,y)=>x.r-y.r||x.at-y.at||x.i-y.i);SR.scrollTop=0;SR.innerHTML=O.length?O.slice(0,60).map(o=>`<button type="button" data-i="${o.i}"${o.s?` data-n="${o.s[0]}" data-s="${o.s[1]}"`:""}>${o.h}</button>`).join(""):`<p>找不到「${esc(SQ.value.trim())}」</p>`}
+SQ.oninput=find;SQ.onkeydown=e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"){e.preventDefault();SQ.blur()}else if(e.key==="Escape"){e.preventDefault();if(SQ.value){SQ.value="";find()}else SQ.blur()}else if(e.key==="ArrowDown"){const f=SR.querySelector("button");if(f){e.preventDefault();f.focus()}}};
+SR.onkeydown=e=>{const t=document.activeElement,k=e.key;if(k==="Enter"||k===" "||k==="Tab")return e.stopPropagation();if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();e.stopPropagation();const n=k==="ArrowDown"?t.nextElementSibling:t.previousElementSibling||SQ;if(n)n.focus()}};
+SR.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,d=b.dataset;guide(false);if(d.s==null)return tune(i);go(+d.n*DAY+(+d.s+six)*6e4-TZ+300,i)};
 E.gch.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.c;if(i===gsel){guide(false);tune(i)}else{gsel=i;drawGuide()}};
 E.dows.onclick=e=>{const b=e.target.closest("button");if(b){gdow=+b.dataset.d;drawGuide()}};
 E.gl.onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=bday(now()),dow=gdow==null?n.dow:gdow,dn=n.n+((dow-n.dow+10)%7-3);guide(false);if(b.classList.contains("live"))return tune(gsel);go(dn*DAY+(+b.dataset.s+six)*6e4-TZ+300,gsel)};
@@ -226,6 +241,6 @@ addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&
 $("#power").onclick=power;E.start.onclick=power;shape();
 window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(6,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=20").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=22").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();

@@ -125,6 +125,9 @@ body.on:not(.awake) #tv{cursor:none}
 #gl{flex:1;padding-bottom:20px}#root-tv #gl button{display:flex;gap:18px;align-items:center;width:100%;text-align:left;padding:6px 24px;border-bottom:1px solid #2740b8}
 #gl time{font-weight:900;color:var(--yel);font-variant-numeric:tabular-nums}#gl span{flex:1;font-size:18px;min-width:0}#gl small{display:block;font-size:14px;color:#c3ccff}#gl em{font-style:normal;font-size:13px;background:#0c6b34;color:#fff;padding:2px 8px;white-space:nowrap}
 #root-tv #gl button:hover,#root-tv #gch button:hover{background:#2c44c4}#root-tv #gl .live,#root-tv #gl .live:hover{background:var(--yel);color:#000}#gl .live time{color:#000}#gl .live small{color:#333}
+#root-tv #gq{flex:0 1 360px;min-width:0;height:44px;padding:0 14px;border:2px solid var(--line);border-radius:0;background:#fff;color:#111;font:inherit;font-size:18px;-webkit-appearance:none;appearance:none}#root-tv #gq:focus{outline:3px solid var(--yel);outline-offset:0}
+#guide.q #gch,#guide.q .day{display:none}#gs{grid-column:1/-1;grid-row:2/-1;z-index:1;overflow:auto;background:var(--blue);padding-bottom:20px}#root-tv #gs button{display:flex;gap:16px;align-items:center;width:100%;text-align:left;padding:8px 22px;border-bottom:1px solid #2740b8}#root-tv #gs button:hover{background:#2c44c4}
+#gs b{width:2em;font-size:22px;color:var(--osd);font-variant-numeric:tabular-nums}#gs span{flex:1;min-width:0;font-size:18px;font-weight:900}#gs small{display:block;font-size:14px;font-weight:500;color:#c3ccff}#gs em{font-style:normal;font-weight:900;color:var(--yel);white-space:nowrap;font-variant-numeric:tabular-nums}#gs em.on{background:var(--yel);color:#000;padding:2px 8px}#gs p{margin:0;padding:28px 22px;font-size:18px}
 @media(max-width:1000px){#barn{display:none}#bar{flex-wrap:wrap;justify-content:center}}
 @media(max-width:640px) and (orientation:portrait){
 #tv{flex:0 0 auto;height:75vw}#start{bottom:auto;height:75vw;border-radius:3.2%/4.2%;padding-bottom:4vw}.flat #tv{height:56.25vw}
@@ -132,6 +135,7 @@ body.on:not(.awake) #tv{cursor:none}
 #barn{display:block;grid-column:1/-1;order:-1;font-size:19px;font-weight:900;white-space:normal}#clk{align-self:center}
 #root-tv #bar button{min-height:56px;width:100%;padding:0 6px}.grp{grid-column:1/-1;gap:10px}#root-tv #bar .main,#root-tv #bar .pw{grid-column:1/-1}
 #guide{grid-template:auto auto 1fr/1fr}#guide header{padding:8px 14px;flex-wrap:wrap;gap:8px}#guide h2{flex:1;font-size:22px}
+#root-tv #gq{order:9;flex:1 0 100%}#root-tv #gs button{padding:8px 14px;gap:10px}#gs b{width:1.6em;font-size:19px}
 #gch{display:flex;overflow-x:auto}#root-tv #gch button{flex:none;width:auto;padding:8px 14px;gap:8px}#gch b{width:auto}#gch small{display:none}
 .day h3{font-size:17px;padding:10px 14px 6px}#dows{padding:0 14px 10px}#root-tv #gl button{padding:6px 14px;gap:12px}}
 @media(prefers-reduced-motion:reduce){#card>i,#tube.lock #pool{animation:none}}
