@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),DAY=864e5,TZ=8*36e5,six=360;
 const E={};for(const k of["tv","tube","pool","card","fx","osd","info","vol","off","start","guide","gch","gl","gh","dows","bar","clk","barn","backnow","rate","black"])E[k]=$("#"+k);
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let dir=1,vol=LS.g("vol",60),muted=false,wide=LS.g("wide",false),D,on=false,ci=0,blank=null,cur=null,skew=0,digits="",dT,gsel=0,gdow=null,ready=0,zapT=0;
+const DBG=location.hash==="#d";let dir=1,vol=LS.g("vol",60),muted=false,wide=LS.g("wide",false),D,on=false,ci=0,blank=null,cur=null,skew=0,digits="",dT,gsel=0,gdow=null,ready=0,zapT=0;
 const bad=new Set(LS.g("bad5",[])),gf={},tr=k=>{const q=(D.rk||{})[k];return q==null?3:q};let pend=[],halt=0;try{localStorage.removeItem("bad");localStorage.removeItem("bad4")}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -39,9 +39,9 @@ function segs(c,sl){
     if(d>left){if(!pk.length){const p=roll?(sl.n+sl.i)%Math.max(1,Math.floor(d/left)):0,len=Math.min(left*(c.ads==="no"?1:psa?.97:.86),d-p*left);pk.push({v,s:p*left,len});sum=len}break}
     if(pk.length&&(sum+d>left*(c.ads==="no"?1:.96)||(has1(v)&&gk!=="ad")))break;pk.push({v,s:0,len:d});sum+=d;i++}
   // 排不滿：差很多就接下一集，差一點就補整支短片
-  const goal=c.ads==="no"?1:psa?.95:mv?.9:.8,FL=c.th==="yoyo"?["dor","yy"]:c.th==="toon"?["dor"]:c.th==="pts"?["sg","hua","dao"]:[];
-  if(sl.k!=="gq"&&gk!=="era")for(let z=0;z<40&&sum<left*goal-(c.ads==="no"?14:90);z++){const room=left*(c.ads==="no"?1:.95)-sum,fit=(a,k)=>a.filter(v=>!bad.has(v[0])&&dur(v,k)<=room&&!has1(v));let k=gk,l=fit(V,gk);
-    if(!l.length&&left*goal-sum>(c.th==="yoyo"&&!(D.fb||{})[gk]?100:c.ads==="no"?0:FL.length?720:/^m6/.test(gk)?1900:600)){let v=V[i%V.length];for(let q=0;q<V.length&&has1(v);q++)v=V[(i+q)%V.length];const len=Math.min(DV(v),left*goal-sum);pk.push({v,s:0,len});sum+=len;break}
+  const fl=(D.fl||{})[gk],goal=fl?.985:c.ads==="no"?1:psa?.95:mv?.9:.8,FL=fl?fl:c.th==="yoyo"?["dor","yy"]:c.th==="toon"?["dor"]:c.th==="pts"?["sg","hua","dao"]:[];
+  if(sl.k!=="gq"&&gk!=="era")for(let z=0;z<40&&sum<left*goal-(fl?40:c.ads==="no"?14:90);z++){const room=left*(fl?.99:c.ads==="no"?1:.95)-sum,fit=(a,k)=>a.filter(v=>!bad.has(v[0])&&dur(v,k)<=room&&!has1(v));let k=gk,l=fit(V,gk);
+    if(!fl&&!l.length&&left*goal-sum>(c.th==="yoyo"&&!(D.fb||{})[gk]?100:c.ads==="no"?0:FL.length?720:/^m6/.test(gk)?1900:600)){let v=V[i%V.length];for(let q=0;q<V.length&&has1(v);q++)v=V[(i+q)%V.length];const len=Math.min(DV(v),left*goal-sum);pk.push({v,s:0,len});sum+=len;break}
     for(const q of FL)if(!l.length){l=fit(D.g[q].v,q);k=q}
     if(!l.length)break;const v=pick1(l),d=dur(v,k);pk.push({v,s:0,len:d,g:k});sum+=d}
   const gap=left-sum,body=[],nb=c.ads==="no"||gap<12?0:psa?1:Math.max(1,Math.min(Math.round(sum/(mv?700:720)),Math.floor(gap/(mv?55:70)))),bl=nb?gap/nb:0,seen=new Set();
@@ -88,8 +88,8 @@ function mk(i){const box=document.createElement("div"),h=document.createElement(
     onReady:()=>{p.ok=true;p.yt.mute();ready++},
     onApiChange:()=>noCC(p),
     onStateChange:e=>{p.st=e.data;if(e.data===1){noCC(p);p.live=true;p.t1=performance.now();if(!p.f1){p.f1=p.t1;nf=0;quiet=Math.min(quiet,p.t1+500);if(p.t1-p.t>9000&&!late)LS.s("late",late=1)}if(p.hold||p.warm)p.rt=0;rate(p,p.hold||p.warm?.25:1);if(p.f1===p.t1&&p.warm){lt.push(p.t1-p.t);if(lt.length>=6){if(lt.reduce((a,b)=>a+b)/lt.length>9000&&K>3)K--;lt=[]}}if(cur&&cur.p===p&&!cur.shown)for(const m of[30,80,130])setTimeout(loop,m)}
-      if(e.data===2&&AP&&p.um&&performance.now()-p.um<1500){noS=true;p.snd=p.um=0;p.yt.mute();p.yt.playVideo();if(p===front)tip(p)}
-      else if(e.data===2&&p.uid&&p.uid!=="stuck"){if(p===front)p.paus=1;p.yt.playVideo()}},
+      if(e.data===2&&p.um&&performance.now()-p.um<1500&&(p.pk=(p.pk||0)+1)>(AP||IN?0:1))hush1(p);
+      else if(e.data===2&&p.uid&&p.uid!=="stuck"){if(p===front)p.paus=1;again(p)}},
     onError:e=>fail(p,[100,101,150].includes(e.data))}})}
 // hold 1＝下一段：背後靜音慢慢播，控制鍵消失後拉回開頭一次，輪到它時直接亮相；2＝隔壁台：背後靜音跟著播
 function load(p,a,hold){p.uid=a.uid;p.x=a.x;p.live=false;p.cl=0;p.hold=hold===1;p.hs=a.x.s>2?a.x.s-.6:a.x.s;p.need=1e9;p.fin=0;p.f1=0;p.warm=hold===2;p.raw=false;p.sk=0;p.tu=null;p.au=0;p.paus=0;p.bf=0;p.b1=0;p.t=performance.now();p.box.classList.remove("raw");setCls(p,a.x.id);rq.push(Date.now());LS.s("rq",rq=rq.slice(-600));p.yt.mute();p.yt.loadVideoById({videoId:a.x.id,startSeconds:hold===1?p.hs:Math.floor(a.pos)})}
@@ -119,15 +119,19 @@ function alt(s){const no=()=>{s.k="gap";s.skip=1;s.id=null};if(s.k==="clip")retu
 function early(c,a){const x=a.x,e=a.off,l=a.rem>900&&x.g?D.g[x.g].v.filter(v=>!bad.has(v[0])&&v[0]!==x.id&&dur(v,x.g)>=a.rem):[];if(!l.length){c.sh=(c.sh||0)+a.rem+.02;return}const v=l[Math.floor(a.rem*7)%l.length];x.len=e;a.S.splice(a.j+1,0,{k:"pg",g:x.g,id:v[0],d:dur(v,x.g),s:0,at:x.at+e,len:a.rem,t:v[2]||""})}
 // 轉台過去一定是播到一半
 function mid(c){if(performance.now()-(c.seen||-1e9)>9e5)c.sh=0;const a=at(c,now());if(!a.x.id||a.pos>=6)return;const k=a.x.k==="pg"?30+Math.random()*60:Math.min(a.rem-4,6+a.x.len*.2);if(k>0&&a.rem>k+2)c.sh=(c.sh||0)+k}
+// 有些瀏覽器（App 裡面開的網頁）沒在影片上點過就不准有聲音，一開聲音就暫停：先靜音播，點一下畫面再開
+const IN=/; wv\)|FBAN|FBAV|Instagram|Barcelona|Line\//.test(navigator.userAgent);
+const again=p=>{const T=performance.now();if(T-(p.lp||-1e9)>250){p.lp=T;p.yt.playVideo()}else if(!p.lq)p.lq=setTimeout(()=>{p.lq=0;p.lp=performance.now();if(p.uid&&p.st===2)p.yt.playVideo()},250)};
+const hush1=p=>{noS=true;p.snd=p.um=p.paus=0;p.yt.mute();p.yt.playVideo();if(p===front)tip(p)};
 const tip=p=>{const y=noS&&!p.snd&&!muted;p.box.classList.toggle("tap",y);if(y)info("<b>點一下畫面開聲音</b>")};
 const setVol=p=>{if(!p)return;p.yt.setVolume(vol);if(muted||noS&&!p.snd)p.yt.mute();else{p.um=performance.now();p.yt.unMute()}};
-addEventListener("blur",()=>setTimeout(()=>{const p=front;if(noS&&p&&!p.snd&&p.box.contains(document.activeElement)){p.snd=1;p.box.classList.remove("tap");E.info.classList.remove("on");setVol(p);window.focus()}},60));
-function reveal(p,lock){for(const q of P)q.box.classList.toggle("show",q===p);front=p;setVol(p);tip(p);noCC(p);good();if(p.x.g)gf[p.x.g]=0;E.card.hidden=true;E.black.classList.remove("on");E.off.hidden=true;hush();fx(null);
+addEventListener("blur",()=>setTimeout(()=>{const p=front;if(noS&&p&&!p.snd&&p.box.contains(document.activeElement)){p.snd=1;p.pk=-1;p.box.classList.remove("tap");E.info.classList.remove("on");setVol(p);if(!AP)for(const q of P)if(q!==p&&q.ok&&!q.snd){q.snd=1;q.yt.setVolume(0);q.yt.unMute();q.yt.mute()}window.focus()}},60));
+function reveal(p,lock){for(const q of P)q.box.classList.toggle("show",q===p);front=p;p.pk=0;setVol(p);tip(p);noCC(p);good();if(p.x.g)gf[p.x.g]=0;E.card.hidden=true;E.black.classList.remove("on");E.off.hidden=true;hush();fx(null);
   if(pw){pw=0;lock=false;ras.classList.add("bye");setTimeout(()=>{if(ras.classList.contains("bye"))ras.className=""},260);E.tube.classList.remove("heat");void E.tube.offsetWidth;E.tube.classList.add("heat")}
   if(lock){E.tube.classList.remove("lock");void E.tube.offsetWidth;E.tube.style.setProperty("--j",(Math.random()*8-4).toFixed(1)+"%");E.tube.classList.add("lock")}
 }
 // ---------- 主迴圈 ----------
-function loop(){if(!D)return;const d=new Date(now()+TZ);E.clk.textContent="週"+"日一二三四五六"[d.getUTCDay()]+" "+d.toISOString().slice(11,16);E.backnow.hidden=!skew;
+function loop(){if(!D)return;const d=new Date(now()+TZ);E.clk.textContent="週"+"日一二三四五六"[d.getUTCDay()]+" "+d.toISOString().slice(11,16);E.backnow.hidden=!skew;if(DBG)E.clk.textContent+=" "+(cur?(cur.shown?"播":"等")+Math.round((performance.now()-cur.t)/1000)+"s":"無")+(noS?" 禁聲":"")+(halt?" 停":"")+" 錯"+nf+" 量"+rq.length+" "+P.map(p=>(p===front?"*":"")+(p.uid?p.st:"_")).join(",");
   if(!on&&ready){if(performance.now()-offT>3e5)P.forEach(idle);else{const c=D.ch[ci];let n=at(c,now());for(let z=0;z<60&&(n.x.k!=="pg"||n.rem<40);z++){c.sh=(c.sh||0)+n.rem+.02;n=at(c,now())}c.seen=performance.now();if(!has(n.uid)&&calm()){const p=P.find(p=>p.ok&&p.uid)||P.find(p=>p.ok);if(p){if(n.off<30&&n.rem>200)c.sh=(c.sh||0)+60;load(p,at(c,now()),2)}}}}
   if(!on||!ready||blank!=null)return;if(halt){if(performance.now()<halt)return;halt=0;errs=okd?3:2;E.info.classList.remove("on");for(const q of P){q.box.classList.remove("raw","show");q.uid=null}}const c=D.ch[ci];let a=at(c,now());for(let n=0;n<9&&a.x.skip;n++){c.sh=(c.sh||0)+a.rem+.01;a=at(c,now())}c.seen=performance.now();const zap=performance.now()-zapT<60000&&zapT;
   if(!cur||cur.uid!==a.uid){const first=!cur;cur=a;cur.shown=false;cur.fix=0;cur.zap=!!zap;cur.t=performance.now();
@@ -148,6 +152,8 @@ function loop(){if(!D)return;const d=new Date(now()+TZ);E.clk.textContent="週"+
     if(!cur.shown&&front&&front!==p&&!p.raw&&(front.st!==1||w>1600||du(front)&&tm(front)>du(front)-.25)){E.black.classList.add("on");front.yt.mute()}
     if(cur.shown&&p.raw){p.raw=false;p.box.classList.remove("raw")}
     if(w>50000)fail(p,false)}
+  // 開了聲音之後沒有在播：當成被瀏覽器擋聲音
+  if(p&&cur.shown&&p===front&&p.um&&T-p.um>900&&T-p.um<6000&&(p.st===2||p.st===-1||p.st===5)&&!muted)hush1(p);
   // 播到一半卡住時蓋黑，不露出轉圈圈或按鍵
   if(p&&cur.shown&&p===front&&p.uid===cur.uid){if(p.st===1){p.bf=0;if(cur.blk){if(!p.b1)p.b1=T;if(T-p.b1>150){E.black.classList.remove("on");cur.blk=p.paus=p.b1=0}}}else if(p.st===3||p.st===2){p.b1=0;if(!p.bf)p.bf=T;if(T-cur.t>4000&&(p.st===2||T-p.bf>400)){cur.blk=1;E.black.classList.add("on")}}}
   // 以畫面實際播到哪裡為準，前一支播完才接下一支；慢掉的時間在字卡和廣告補回來
@@ -174,7 +180,7 @@ let oT,iT,vT;function num(n){E.osd.textContent=n;E.osd.classList.add("on");clear
 function info(t,keep){if(!t){const a=at(D.ch[ci],now());t=`<b>${esc(nm(a))}</b><span>${hm(a.sl.s)}－${hm(a.sl.e)}</span>`+(a.sl.f===3?`<i>這段找不到影片，改播《${esc(D.g[a.sl.k].t)}》</i>`:"")}E.info.innerHTML=t;E.info.classList.add("on");clearTimeout(iT);if(!keep)iT=setTimeout(()=>E.info.classList.remove("on"),5000)}
 const nm=a=>a.x.k==="pg"&&a.x.g&&a.x.g!==a.sl.k&&D.g[a.x.g]?(/^m6/.test(a.x.g)?a.x.t:D.g[a.x.g].t):a.sl.t;
 function bar(){const c=D.ch[ci],s={t:nm(at(c,now()))};E.barn.textContent=blank!=null?blank+" 沒有節目":c.n+" "+c.name+"｜"+s.t}
-function cutOut(){if(on&&pw){pw=0;ras.className=""}if(halt){halt=0;errs=okd?3:2;E.info.classList.remove("on");for(const q of P)q.uid=null}zapF=performance.now()-zapT<600;zapT=performance.now();cur=null;E.card.hidden=true;E.off.hidden=true;hush();if(front){front.yt.mute();front.box.classList.remove("show");front=null}for(const p of P)p.box.classList.remove("show","raw");E.black.classList.add("on");E.tube.classList.remove("lock");if(Math.random()<.75){fx("tear")}else{fx(null)}burst(180,.7,.05,.12,"lowpass")}
+function cutOut(){if(noS)E.info.classList.remove("on");if(on&&pw){pw=0;ras.className=""}if(halt){halt=0;errs=okd?3:2;E.info.classList.remove("on");for(const q of P)q.uid=null}zapF=performance.now()-zapT<600;zapT=performance.now();cur=null;E.card.hidden=true;E.off.hidden=true;hush();if(front){front.yt.mute();front.box.classList.remove("show");front=null}for(const p of P)p.box.classList.remove("show","raw");E.black.classList.add("on");E.tube.classList.remove("lock");if(Math.random()<.75){fx("tear")}else{fx(null)}burst(180,.7,.05,.12,"lowpass")}
 function swift(){const c=D.ch[ci],a=at(c,now()),p=a.x.id&&!a.x.skip&&has(a.uid);if(!on||pw||halt||!p||p===front||!rdy(p))return false;
   const q=tm(p);if(Math.abs(q-a.pos)>70&&!(q>a.x.s&&q<a.x.s+a.x.len-3))return false;if(q>a.x.s&&q<a.x.s+a.x.len-3)c.sh=(c.sh||0)+q-a.pos;
   cur=at(c,now());if(cur.uid!==p.uid){cur=null;return false}if(front)front.yt.mute();E.off.hidden=true;hush();fxm=null;E.fx.className="";Object.assign(cur,{zap:true,fix:0,t:performance.now(),shown:true,p});p.warm=p.hold=false;rate(p,1);p.bf=p.b1=0;zapF=false;zapT=0;reveal(p,true);burst(180,.7,.05,.12,"lowpass");return true}
@@ -220,6 +226,6 @@ addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&
 $("#power").onclick=power;E.start.onclick=power;shape();
 window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(6,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=18").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=20").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();
