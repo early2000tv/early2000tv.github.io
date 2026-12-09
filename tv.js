@@ -219,6 +219,16 @@ function soon(){let t="";try{const c=D&&D.ch[ci];
       const nt=x&&x.k!=="off"&&x.k!=="gap"?ttl(x,n):"";if(nt&&nt!==sl.t)t=nt}}}catch(e){t=""}
   if(t!==snK){snK=t;if(t)SN.innerHTML=`<b>待會播出</b><span>${esc(t)}</span>`;SN.classList.toggle("on",!!t)}}
 setInterval(soon,500);
+// ---------- 手機才有：開機前提示轉橫放；第一次開機教左右滑換台（只出現一次）----------
+const TC=matchMedia("(pointer:coarse)").matches;
+const T0=document.createElement("p");T0.id="tip0";T0.textContent="手機轉橫放，看全螢幕";T0.hidden=!TC;E.start.append(T0);
+const TU=document.createElement("div");TU.id="tut";TU.setAttribute("aria-hidden","true");TU.innerHTML='<span class="sw"><i></i></span><b>左右滑動　換頻道</b>';E.osd.before(TU);
+let tuS=0,tuT=0;const tuOff=()=>{TU.classList.remove("on");LS.s("tut1",1);clearInterval(tuI)};
+const tuI=setInterval(()=>{if(!TC||LS.g("tut1",0))return clearInterval(tuI);
+  if(TU.classList.contains("on")){if(!on||performance.now()-tuT>9000)tuOff();return}
+  const ok=on&&cur&&cur.shown&&E.guide.hidden&&!E.info.classList.contains("on")&&!E.osd.classList.contains("on");
+  if(!ok){tuS=0;return}if(!tuS)tuS=performance.now();if(performance.now()-tuS>1500){TU.classList.add("on");tuT=performance.now()}},300);
+addEventListener("pointerdown",()=>{if(TU.classList.contains("on"))setTimeout(tuOff,250)},true);
 E.gch.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.c;if(i===gsel){guide(false);tune(i)}else{gsel=i;drawGuide()}};
 E.dows.onclick=e=>{const b=e.target.closest("button");if(b){gdow=+b.dataset.d;drawGuide()}};
 E.gl.onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=bday(now()),dow=gdow==null?n.dow:gdow,dn=n.n+((dow-n.dow+10)%7-3);guide(false);if(b.classList.contains("live"))return tune(gsel);go(dn*DAY+(+b.dataset.s+six)*6e4-TZ+300,gsel)};
