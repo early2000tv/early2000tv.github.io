@@ -154,3 +154,4 @@ body.on:not(.awake) #tv{cursor:none}
 #tut .sw{position:relative;width:7em;height:2em}#tut .sw:before,#tut .sw:after{position:absolute;top:50%;transform:translateY(-50%);font-size:.8em;opacity:.75}#tut .sw:before{content:"◀";left:0}#tut .sw:after{content:"▶";right:0}
 #tut .sw i{position:absolute;top:50%;left:50%;width:1.5em;height:1.5em;margin:-.75em 0 0 -.75em;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 .3em rgba(255,255,255,.25);animation:tswp 1.6s ease-in-out infinite}
 @keyframes tswp{0%,100%{transform:translateX(-2em)}50%{transform:translateX(2em)}}
+#root-tv #bar{flex-wrap:wrap}
