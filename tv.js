@@ -101,7 +101,7 @@ const veil=p=>{if(cur){cur.blk=1;p.b1=performance.now()+400}E.black.classList.ad
 const AP=/iP(hone|ad|od)|Macintosh.*Version\/.*Safari/.test(navigator.userAgent);
 let nf=0,quiet=0,hk=0,late=LS.g("late",0),noS=false,rq=LS.g("rq",[]);const calm=()=>performance.now()>Math.max(quiet,halt);
 const room=()=>{const t=Date.now();if(rq.length&&t-rq[0]>36e5)rq=rq.filter(x=>t-x<36e5);return rq.length<200?K:rq.length<300?Math.min(K,2):0};
-let skT=-1e9,K=6,lt=[],okd=0,errs=0,offT=0,zapF=false;
+let skT=-1e9,K=4,lt=[],okd=0,errs=0,offT=0,zapF=false;
 // 連續失敗代表是連線或 YouTube 暫時阻擋，不是影片壞掉：停下來、把剛剛標壞的還原，過一陣子再試
 function fail(p,keep){const x=p.x;if(!x||!p.uid)return;const u=p.uid;p.uid=null;const T=performance.now();if(T<halt)return;nf++;const bk=!on||cur&&cur.p&&cur.p!==p&&cur.shown;
   if(bk){quiet=T+[2000,6000,20000,60000,120000][Math.min(nf,5)-1];if(nf>2)return}
@@ -170,7 +170,7 @@ function loop(){if(!D)return;const d=new Date(now()+TZ);E.clk.textContent="週"+
   // 廣告時段：廣告後面的節目也先備好，按跳過就直接接上
   if(cur.shown&&a.x.k==="ad"&&want.length<P.length-2){const x=a.S.slice(a.j+1).find(x=>x.k==="pg");if(x){const u=uid(c,a.sl,x);if(!want.includes(u)){want.push(u);if(!has(u)){const q=calm()&&spare(want);if(q)load(q,{uid:u,x,pos:x.s},1)}else has(u).need=1e9}}}
   // 轉台方向的前四台、反方向兩台，先在背後播著
-  const go2=cur.shown?T-cur.t>80:p&&p.live,nb=(!E.guide.hidden&&gsel!==ci?[gsel-ci]:[]).concat([1,2,-1,3,4,-2].slice(0,room()).map(k=>k*dir)).map(prep).filter(n=>n.x.id&&!n.x.skip&&n.rem>=3);
+  const go2=cur.shown?T-cur.t>80:p&&p.live,nb=(!E.guide.hidden&&gsel!==ci?[gsel-ci]:[]).concat([1,2,-1,3].slice(0,room()).map(k=>k*dir)).map(prep).filter(n=>n.x.id&&!n.x.skip&&n.rem>=3);
   for(const n of nb)if(want.length<P.length&&has(n.uid)&&!want.includes(n.uid))want.push(n.uid);
   if(go2&&calm()){let ld=P.filter(q=>q.uid&&!q.live&&q!==p&&T-q.t<12000).length;for(const n of nb)if(ld<2&&want.length<P.length&&n.rem>=3&&!want.includes(n.uid)){want.push(n.uid);const q=spare(want);if(q){load(q,n,2);ld++}}}
   for(const q of P)if(q!==front&&q!==p&&q.live&&q.uid&&!q.hold&&q.st===1){q.warm=true;rate(q,.25)}
@@ -296,8 +296,8 @@ let wT;const doze=()=>{clearTimeout(wT);document.body.classList.remove("awake")}
 addEventListener("pointermove",e=>{if(e.pointerType==="mouse")wake()},{passive:true});E.bar.addEventListener("pointerdown",e=>{if(document.body.classList.contains("awake"))wake(5000)},{passive:true});
 addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==="IFRAME"){a.blur();window.focus()}},250));
 $("#power").onclick=power;E.start.onclick=power;shape();
-window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(6,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
+window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(4,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=26").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=30").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();
