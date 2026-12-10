@@ -46,7 +46,7 @@ function segs(c,sl){
     if(!l.length)break;const v=pick1(l),d=dur(v,k);pk.push({v,s:0,len:d,g:k});sum+=d}
   const gap=left-sum,body=[],nb=c.ads==="no"||gap<12?0:psa?1:Math.max(1,Math.min(Math.round(sum/(mv?700:720)),Math.floor(gap/(mv?55:70)))),bl=nb?gap/nb:0,seen=new Set();
   // 廣告：一支一支完整播，湊到剛好填滿
-  const pool=c.ads==="psa"?c.ad.map(i=>D.g.ad.v[i]):D.g.ad.v,ads=()=>{let q=bl;const a=ok(c.brk);if(a.length&&q>60&&R()<.7){const p=clip(pick1(a));body.push(p);q-=p.len}let last=null;const free=f=>pool.filter(v=>f(v[1])&&!seen.has(v[0])&&!bad.has(v[0]));
+  const pool=c.ads==="psa"?c.ad.map(i=>D.g.ad.v[i]).concat(c.adg?D.g[c.adg].v:[]):D.g.ad.v,ads=()=>{let q=bl;const a=ok(c.brk);if(a.length&&q>60&&R()<.7){const p=clip(pick1(a));body.push(p);q-=p.len}let last=null;const free=f=>pool.filter(v=>f(v[1])&&!seen.has(v[0])&&!bad.has(v[0]));
     for(let h=0;q>=9&&h<60;h++){let l=q>75?null:free(d=>d<=q&&d>q-1.2);if(!l||!l.length)l=free(d=>d<=q-10);if(!l.length)l=free(d=>d<=q);if(!l.length)l=pool.filter(v=>v[1]<=q&&!bad.has(v[0]));if(!l.length)break;const v=pick1(l);seen.add(v[0]);last={k:"ad",id:v[0],d:v[1],s:0,len:v[1],t:v[2]||""};body.push(last);q-=v[1]}
     if(q>0){if(last&&q<1.3)last.len+=q;else body.push({k:"gap",skip:1,s:0,len:q})}};
   const step=nb?sum/nb:1e9;let acc=0,nb2=step*(mv?1:.45+R()*.55),used=0;const pg=(p,s,len)=>body.push({k:"pg",g:p.g||gk,id:p.v[0],d:dur(p.v,p.g||gk),s,len,t:p.v[2]||""});
@@ -298,6 +298,6 @@ addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&
 $("#power").onclick=power;E.start.onclick=power;shape();
 window.onYouTubeIframeAPIReady=()=>{const m=navigator.deviceMemory||8,n=AP||(navigator.hardwareConcurrency||4)<4||m<3?4:m<4?6:9;K=Math.min(4,n-3);for(let i=0;i<n;i++)i?setTimeout(mk,700+i*130,i):mk(0)};
 {const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s)}
-fetch("tv.json?v=33").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
+fetch("tv.json?v=36").then(r=>r.json()).then(j=>{D=j;ci=Math.min(LS.g("ch",2),D.ch.length-1);$("#power").disabled=false;loop();setInterval(loop,120);
   window.__tv={D,at,segs,slots,slotAt,bday,tune,tuneN,go,P,state:()=>({ci,on,ready,bad:[...bad],shown:cur&&cur.shown,k:cur&&cur.x.k,ty:cur&&cur.x.ty,id:cur&&cur.x.id,st:cur&&cur.p&&cur.p.st,w:cur&&cur.p&&cur.p.raw,pool:P.map(p=>(p===front?"*":"")+(p.uid?p.x.k:"-")+p.st+(p.hold?"h":p.warm?"w":""))})}}).catch(()=>{$("#power").title="節目資料載入失敗，請重新整理"});
 })();
